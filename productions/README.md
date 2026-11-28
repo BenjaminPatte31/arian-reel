@@ -19,7 +19,12 @@ Chaque dossier `productions/<reel>/` contient :
 ## Voix
 **Priorité : la vraie voix d'Enzo** (dictaphone). Lui envoyer le texte (`texte-voix-enzo.md` : une phrase, 2 s de silence, la suivante),
 puis `python3 productions/outils/voix_enregistree.py <enregistrement> productions/<reel> <nb_phrases>` : découpe, nettoyage, `vo/`, `timeline.json`.
-Les sous-titres doivent reprendre ce qu'il dit vraiment : réécouter et corriger `lines.json` si besoin.
+Les sous-titres doivent reprendre ce qu'il dit vraiment.
+Méthode validée sur le Reel 13 (`productions/reel-13-site-invisible/version-enzo/`) : Enzo lit d'une traite (il ne marque pas toujours les 2 s de silence),
+donc on garde l'enregistrement **en continu** (plus naturel) : nettoyage (`voix_enregistree.py` ou la chaîne ffmpeg de `version-enzo`),
+`productions/outils/aligner.py` pour le texte réellement dit + l'heure de chaque mot, puis `timeline.json` (une scène par phrase) et `words.json`
+(heure de chaque mot des sous-titres). L'animation accélère toute seule une scène plus courte que prévu (`DES` dans `reel.html`).
+Ne jamais mettre l'enregistrement brut d'Enzo dans ce dépôt (il est public) : seulement la vidéo finale.
 À défaut : voix de synthèse **Jessica** (choix de Benjamin, 29/11) via `voice.py` → `synth(texte, "jessica", ..., 1.0)`.
 
 ## Voix de synthèse (Kokoro « ff_siwis » et Piper)

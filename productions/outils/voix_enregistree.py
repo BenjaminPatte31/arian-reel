@@ -11,7 +11,8 @@ pour ajuster SIL_DB / SIL_MIN ou fusionner à la main.
 import json, re, subprocess, sys, pathlib
 import soundfile as sf
 
-SIL_MIN = 0.5    # durée minimale d'un blanc candidat (s) ; avec nb_phrases, on garde les plus longs
+import os
+SIL_MIN = float(os.environ.get("SIL_MIN", 0.5))  # durée minimale d'un blanc candidat (s) ; avec nb_phrases, on garde les plus longs
 CLEAN = ("highpass=f=80,afftdn=nr=14:nf=-42:tn=1,"
          "equalizer=f=200:t=q:w=1:g=2,equalizer=f=3500:t=q:w=1.4:g=2,equalizer=f=9500:t=h:w=2500:g=1.5,"
          "deesser=i=0.5,acompressor=threshold=0.1:ratio=3:attack=6:release=150:makeup=2")
