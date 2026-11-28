@@ -20,21 +20,21 @@ Ce fichier est la mémoire de l'automatisation. Chaque passage hebdomadaire le l
   Le rendu ajoute automatiquement une bande-son originale (engine/audio.py : beat 126 BPM avec mélodie « pluck », impact à 0 s et à chaque carte, whoosh montant, drop avant la carte finale, ~-13 LUFS). Libre de droits, rien à faire. Option : `"music_seed": n` dans la spec pour changer la grille d'accords.
   Types de cartes : `hook`, `lines` (liste ou `num`), `big`, `beforeafter`, `demo` (vidéo dans un faux navigateur : `video`, `url`, `start`), `cta`.
 
-## Rythme
-- 3 Reels / semaine : mardi 18 h, jeudi 18 h, samedi 10 h (pics Metricool : 10 h et 18 h).
-- Mix sur le mois : 40 % démos / avant-après, 30 % conseils artisans, 20 % coulisses, 10 % offre.
-- Reels de 8 à 15 s, hook dès la 1re seconde, sous-titres incrustés, une idée par Reel.
+## Rythme (depuis le 29/11/2026)
+- **1 Reel par semaine**, préparé chaque samedi pour la semaine suivante, format « voix + sons d'animation, sans musique » (voir `productions/README.md`).
+- Benjamin ajoute la musique lui-même dans Instagram et publie à la main : la tâche du samedi ne programme rien dans Metricool, elle livre la vidéo et la légende.
+- Mix sur le mois : 40 % démos / avant-après, 30 % conseils, 20 % coulisses, 10 % offre. 20 à 30 s, hook dès la 1re seconde, une idée par Reel.
 
-## Routine hebdomadaire (lundi)
-1. Lire `plan.json` et `getScheduledPosts` : ce qui est déjà programmé, combien de posts ce mois-ci.
-2. Lire les stats Metricool des Reels publiés (vues, enregistrements, partages, commentaires). Noter dans `journal.md` ce qui a marché.
-3. Remplir les créneaux vides des 7 à 10 jours suivants (sans dépasser 20 posts sur le mois civil).
-4. Pour chaque Reel : spec JSON dans `engine/specs/`, rendu, **contrôle visuel du `-check.jpg` et d'une image au milieu** (texte lisible, rien de coupé, aucune faute).
-5. Commit + push, puis `createScheduledPost` (REEL, autoPublish true, isAiGenerated false, videoCoverMilliseconds 1200).
-6. Mettre à jour `plan.json` (statut `programme` + id Metricool) et `journal.md`, commit + push.
-7. Envoyer à Benjamin un récap court : les Reels de la semaine (hook + date) et le lien du planificateur Metricool, pour qu'il puisse en retirer un avant publication.
+## Routine hebdomadaire (samedi)
+1. Lire `journal.md`, `plan.json` et les stats Metricool des derniers Reels (vues, portée, enregistrements, partages, commentaires) ; noter ce qui marche dans `journal.md`.
+2. Choisir UN sujet pour la semaine suivante (varier les piliers, s'appuyer sur ce qui marche), écrire le script : 6 à 9 phrases courtes, au vouvoiement, une par scène.
+3. Produire dans `productions/<reel>/` selon `productions/README.md` : voix Kokoro, animation `reel.html` (design nouveau à chaque fois, charte Arian), sons d'animation, **pas de musique**.
+4. Contrôler une planche d'images clés avant le rendu complet, puis la vidéo finie (texte, orthographe, cadrage, synchro voix/sous-titres).
+5. Copier la vidéo dans `reels/`, commit + push. Ne rien programmer dans Metricool.
+6. Livrer à Benjamin : la vidéo, la légende prête à coller (vouvoiement, « Commentez SITE », 8 à 15 hashtags), le jour et l'heure conseillés, et le rappel d'ajouter la musique dans Instagram.
 
 ## Historique
+- 29/11/2026 : passage à 1 Reel/semaine (samedi), format voix + sons sans musique, publié à la main par Benjamin. Post Metricool du 03/12 passé en brouillon.
 - 28/11/2026 : bande-son plus énergique (126 BPM, impact d'ouverture, drop avant le CTA).
 - 28/11/2026 : nouvelle DA « planche » (thèmes plan / plan-ink) alignée sur la refonte d'arianstudio.fr ; Reels 11 et 12 refaits.
 - 22/11/2026 : ajout de la bande-son automatique ; Reels 07 et 08 refaits avec son.

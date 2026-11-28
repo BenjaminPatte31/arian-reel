@@ -63,3 +63,8 @@ Programmé cette semaine :
 - Refonte d'arianstudio.fr : même charte, nouvelle direction « planche » (grille de plan, cotes, croquis, étiquettes « Planche 0X »). Le moteur suit : thèmes `plan` / `plan-ink`.
 - Reels 11 (01/12) et 12 (03/12) refaits dans la nouvelle DA, légendes alignées (sans prix, audit gratuit 48 h, hashtags France). Nouveaux ids : 445367624 et 445367644.
 - Bande-son refaite (126 BPM, impact d'ouverture, mélodie, drop avant le CTA) à la demande de Benjamin. Option « son tendance Instagram via Metricool » repoussée (pas prioritaire). Reels 11 et 12 refaits avec le nouveau son : ids 445371399 et 445371409.
+
+## 29/11/2026 : nouveau rythme
+- Décision de Benjamin : 1 Reel par semaine, travaillé le samedi pour la semaine suivante ; voix + sons d'animation, sans musique (il la met lui-même et publie à la main).
+- Reel 10 « Votre site existe… mais Google ne le voit pas » livré (25 s) → `reels/reel-10-site-invisible-voix.mp4`, sources dans `productions/reel-10-site-invisible/`.
+- Metricool : 01/12 18 h maintenu (déjà programmé) ; 03/12 passé en brouillon (gardé pour plus tard).
