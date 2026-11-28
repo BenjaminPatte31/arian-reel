@@ -65,31 +65,32 @@ def build(out):
         v, sr = sf.read(D / f"vo/{k}.wav")
         v = resample_poly(v, SR, sr)
         add(vo, v, s + LEAD)
-    # transitions
+    # transitions : volet citron sur chaque coupe
     for k, s in S.items():
-        if s > 0: add(fx, whoosh(0.45, 0.42), s - 0.3)
+        if s > 0: add(fx, whoosh(0.5, 0.45), s - 0.32)
     s = S["s1"]
-    for i in range(3): add(fx, pop(700 + 120 * i, 0.32), s + 0.12 + i * 0.28)
+    for i in range(3): add(fx, pop(700 + 120 * i, 0.32), s + 0.1 + i * 0.3)
+    add(fx, click(0.14), s + 0.9); add(fx, click(0.14), s + 1.5)
     s = S["s2"]
-    for c in range(24): add(fx, click(0.10), s + 0.35 + c * 0.9 / 24 + rng.uniform(-0.01, 0.01))
-    for i in range(3): add(fx, pop(1000 + 150 * i, 0.22), s + 1.35 + i * 0.2)
-    add(fx, bonk(0.28), s + 2.1)
+    for c in range(24): add(fx, click(0.10), s + 0.3 + c * 0.85 / 24 + rng.uniform(-0.01, 0.01))
+    for i in range(3): add(fx, pop(1000 + 150 * i, 0.22), s + 1.15 + i * 0.18)
+    add(fx, bonk(0.26), s + 1.9)
     s = S["s3"]
-    add(fx, ring(1.7, 0.07), s + 0.45)
-    add(fx, thump(0.45), s + 1.05); add(fx, pop(1500, 0.2), s + 1.05)
+    add(fx, ring(2.0, 0.07), s + 0.45)
+    add(fx, thump(0.45), s + 1.15); add(fx, pop(1500, 0.2), s + 1.15)
     for k in ("s4", "s5", "s6"):
         s = S[k]
-        add(fx, thump(0.55), s + 0.02); add(fx, pop(800, 0.25), s + 0.05)
-        add(fx, pop(1200, 0.18), s + 0.5)
-    add(fx, bonk(0.2), S["s4"] + 1.6)
-    add(fx, pop(1700, 0.22), S["s6"] + 0.9)
+        add(fx, thump(0.55), s + 0.08); add(fx, pop(800, 0.22), s + 0.1)
+        add(fx, pop(1200, 0.16), s + 0.55)
+    add(fx, bonk(0.18), S["s4"] + 1.9)
+    add(fx, pop(1700, 0.22), S["s6"] + 1.0)
     s = S["s7"]
-    add(fx, riser(0.9, 0.22), s - 0.9)
-    add(fx, whoosh(0.5, 0.5), s - 0.05)
-    add(fx, thump(0.6), s + 0.32); add(fx, pop(1100, 0.25), s + 0.32)
-    add(fx, chime(0.16), s + 1.4)
+    add(fx, riser(1.0, 0.2), s - 1.0)
+    add(fx, thump(0.6), s + 0.05)
+    add(fx, pop(1100, 0.2), s + 0.65)
+    add(fx, chime(0.15), s + 1.3)
     s = S["s8"]
-    add(fx, pop(900, 0.3), s + 0.35); add(fx, chime(0.2), s + 0.4)
+    add(fx, pop(900, 0.3), s + 0.3); add(fx, chime(0.2), s + 0.35)
     fx = lp(fx, 12000)
     # voix au premier plan : les sons baissent un peu quand elle parle
     venv = np.convolve(np.abs(vo), np.ones(int(0.05 * SR)) / int(0.05 * SR), mode="same")

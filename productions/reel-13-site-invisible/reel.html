@@ -1,0 +1,279 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Manrope',sans-serif;
+  --ink:#101418;--cream:#F2EFE8;--cit:#D4FF3F}
+.light{background:#F2EFE8;color:#101418;--line:#101418;--bgc:#F2EFE8;--gl:rgba(16,20,24,.085);--gs:rgba(16,20,24,.04);--soft:rgba(16,20,24,.5)}
+.dark{background:#101418;color:#F2EFE8;--line:#F2EFE8;--bgc:#101418;--gl:rgba(242,239,232,.075);--gs:rgba(242,239,232,.032);--soft:rgba(242,239,232,.55)}
+#grid{position:absolute;left:-200px;top:-200px;width:1480px;height:2320px;
+  background-image:linear-gradient(var(--gl) 2px,transparent 2px),linear-gradient(90deg,var(--gl) 2px,transparent 2px),
+  linear-gradient(var(--gs) 1px,transparent 1px),linear-gradient(90deg,var(--gs) 1px,transparent 1px);
+  background-size:200px 200px,200px 200px,40px 40px,40px 40px}
+#frame{position:absolute;left:48px;right:48px;top:48px;bottom:48px;border:2px solid var(--line);opacity:.55;z-index:2}
+.cm{position:absolute;width:56px;height:56px;z-index:2}
+.cm::before,.cm::after{content:'';position:absolute;background:var(--line)}
+.cm::before{left:27px;top:0;width:2px;height:56px}.cm::after{top:27px;left:0;height:2px;width:56px}
+.cm.a{left:20px;top:20px}.cm.b{right:20px;top:20px}.cm.c{left:20px;bottom:20px}.cm.d{right:20px;bottom:20px}
+#brand{position:absolute;top:96px;left:84px;display:flex;align-items:center;gap:16px;z-index:5}
+#brand svg{width:40px;height:46px}
+#brand .wm{font-family:'Montserrat';font-weight:800;font-size:32px;letter-spacing:.08em}
+#brand .wm i{font-style:italic}
+#sheet{display:flex;align-items:center;gap:14px;position:absolute;top:104px;right:84px;z-index:5;font-weight:800;font-size:24px;letter-spacing:.18em;text-transform:uppercase}
+#sheet b{width:18px;height:18px;background:var(--cit);border:2px solid var(--line);display:block}
+#cart{display:grid;grid-template-columns:1.25fr 1fr .7fr;position:absolute;left:48px;right:48px;bottom:48px;height:84px;border-top:2px solid var(--line);z-index:5;font-weight:800;font-size:21px;letter-spacing:.14em;text-transform:uppercase}
+#cart div{display:flex;align-items:center;padding:0 26px;border-left:2px solid var(--line)}
+#cart div:first-child{border-left:0}
+.scene{position:absolute;left:0;top:0;width:1080px;height:1920px;display:none;z-index:3}
+.abs{position:absolute}
+.t{font-family:'Bricolage Grotesque';font-weight:800;letter-spacing:-.035em;line-height:.93}
+em{font-style:italic;padding:0 .04em;background:linear-gradient(transparent 60%,var(--cit) 60%,var(--cit) 90%,transparent 90%)}
+.dark em{background:none;color:var(--cit)}
+.tag{display:inline-flex;align-items:center;gap:14px;border:3px solid var(--line);border-radius:6px;font-weight:800;font-size:26px;letter-spacing:.18em;padding:10px 20px 10px 16px;text-transform:uppercase}
+.tag::before{content:'';width:18px;height:18px;background:var(--cit);border:2px solid var(--line)}
+.tag.fill{background:var(--cit);color:#101418;border-color:#101418}
+.tag.fill::before{display:none}
+.box{border:3px solid var(--line);border-radius:12px}
+.dash{border-style:dashed}
+.badge{font-family:'Bricolage Grotesque';font-weight:800;font-size:230px;color:var(--cit);-webkit-text-stroke:5px #101418;line-height:.8;letter-spacing:-.02em}
+.dark .badge{-webkit-text-stroke:0}
+.step{font-weight:800;font-size:28px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+.cote{position:relative;height:44px}
+.cote::before,.cote::after{content:'';position:absolute;top:6px;width:3px;height:32px;background:var(--line)}
+.cote::before{left:0}.cote::after{right:0}
+.cote i{position:absolute;left:0;right:0;top:21px;height:2px;background:var(--line)}
+.cote span{position:absolute;left:50%;top:0;transform:translateX(-50%);background:var(--bgc);padding:0 18px;font-weight:800;font-size:24px;letter-spacing:.18em;text-transform:uppercase;line-height:44px;white-space:nowrap}
+.bar{height:26px;border-radius:4px;background:var(--line);opacity:.22}
+/* sous-titres */
+#subs{position:absolute;left:80px;right:80px;top:1420px;z-index:30;text-align:center;line-height:1.5}
+#subs .ln{background:var(--sb);color:var(--sc);font-weight:800;font-size:54px;padding:8px 18px;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#subs .w{opacity:0;padding:2px 2px;border-radius:4px}
+.dark #subs{--sb:#F2EFE8;--sc:#101418}.light #subs{--sb:#101418;--sc:#F2EFE8}
+#subs .w.cur{background:var(--cit);color:#101418}
+#prog{position:absolute;left:0;bottom:0;height:10px;background:var(--cit);z-index:40}
+#wipe{position:absolute;left:0;top:0;width:1080px;height:1920px;background:var(--cit);z-index:28;display:none}
+#wipe::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(16,20,24,.12) 2px,transparent 2px),linear-gradient(90deg,rgba(16,20,24,.12) 2px,transparent 2px);background-size:200px 200px}
+</style></head>
+<body><div id="stage" class="dark">
+<div id="grid"></div>
+<div id="frame"></div><div class="cm a"></div><div class="cm b"></div><div class="cm c"></div><div class="cm d"></div>
+<div id="brand"><svg viewBox="0 0 100 112" fill="none"><path d="M50 4 L92 108 H64 L50 70 L36 108 H8 Z" fill="#D4FF3F"/><path d="M50 4 L50 52 M34 30 L50 10 L66 30" stroke="#101418" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="wm">ARIAN <i>STUDIO</i></div></div>
+<div id="sheet"><b></b><span>Planche 03 · Google</span></div>
+<div id="cart"><div>arianstudio.fr</div><div>Audit gratuit · 48 h</div><div>Réel n° 13</div></div>
+
+<!-- S1 constat -->
+<div class="scene" id="s1">
+  <div class="abs" style="left:84px;top:470px"><span class="tag" id="k1">Constat</span></div>
+  <div class="abs t" style="left:84px;top:590px;font-size:190px">
+    <div class="w1">Votre</div><div class="w2">site</div><div class="w3"><em>existe.</em></div>
+  </div>
+  <div class="abs cote" id="c1" style="left:84px;top:1200px;width:0"><i></i><span>Il est en ligne</span></div>
+</div>
+
+<!-- S2 recherche -->
+<div class="scene" id="s2">
+  <div class="abs" style="left:84px;top:330px"><span class="tag">Recherche Google</span></div>
+  <div class="abs" id="search" style="left:84px;top:440px;width:912px">
+    <div class="box" style="display:flex;align-items:center;gap:22px;height:104px;padding:0 32px;border-radius:999px">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5.5 5.5"/></svg>
+      <div id="q" style="font-weight:700;font-size:42px;white-space:nowrap"></div><div id="caret" style="width:4px;height:50px;background:currentColor"></div>
+    </div>
+    <div id="results" style="margin-top:36px;display:flex;flex-direction:column;gap:24px"></div>
+    <div id="mine" class="box dash" style="margin-top:34px;padding:26px 30px;display:flex;align-items:center;justify-content:space-between">
+      <div><div style="font-weight:800;font-size:38px;opacity:.55">votre-site.fr</div><div style="font-weight:600;font-size:26px;opacity:.45;margin-top:6px">Introuvable dans les premiers résultats</div></div>
+      <span class="tag fill">Page 4</span>
+    </div>
+  </div>
+</div>
+
+<!-- S3 concurrent -->
+<div class="scene" id="s3">
+  <div class="abs" style="left:84px;top:330px"><span class="tag">Pendant ce temps</span></div>
+  <div class="abs" id="rings" style="left:540px;top:1020px"></div>
+  <div class="abs box" id="phone" style="left:300px;top:470px;width:480px;height:820px;border-radius:70px;border-width:4px;padding:70px 40px;text-align:center;background:var(--bgc)">
+    <div style="width:44%;height:12px;border-radius:8px;border:3px solid var(--line);margin:-36px auto 40px"></div>
+    <div class="box" style="width:150px;height:150px;border-radius:50%;margin:30px auto 34px;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque';font-weight:800;font-size:72px">C</div>
+    <div class="t" style="font-size:62px">Le concurrent</div>
+    <div class="step" style="margin-top:16px;font-size:24px">Appel entrant…</div>
+    <div style="display:flex;justify-content:center;gap:100px;margin-top:150px">
+      <div class="box" style="width:124px;height:124px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:800">✕</div>
+      <div id="accept" style="width:124px;height:124px;border-radius:50%;background:var(--cit);border:3px solid var(--line)"></div>
+    </div>
+  </div>
+  <div class="abs" id="pasvous" style="left:640px;top:420px"><span class="tag fill" style="font-size:36px;padding:16px 26px;border-width:4px">Pas vous</span></div>
+</div>
+
+<!-- S4 lent -->
+<div class="scene" id="s4">
+  <div class="abs step" id="st4" style="left:84px;top:330px">Problème 01</div>
+  <div class="abs badge" id="b4" style="left:70px;top:400px">1</div>
+  <div class="abs t" id="t4" style="left:330px;top:450px;font-size:130px">Trop<br><em>lent.</em></div>
+  <div class="abs box" id="load" style="left:84px;top:860px;width:912px;padding:46px 48px">
+    <div style="display:flex;align-items:center;gap:26px">
+      <svg id="spin" width="72" height="72" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" stroke="currentColor" stroke-opacity=".2" stroke-width="6" fill="none"/><path d="M25 5 a20 20 0 0 1 20 20" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
+      <div style="font-weight:800;font-size:46px">Chargement…</div>
+    </div>
+    <div class="box" style="margin-top:36px;height:44px;border-radius:6px;padding:6px"><div id="lbar" style="height:100%;width:0;background:var(--cit);border:2px solid var(--line);border-radius:3px"></div></div>
+    <div class="cote" style="margin-top:26px"><i></i><span id="sec">0,0 s</span></div>
+  </div>
+</div>
+
+<!-- S5 Google -->
+<div class="scene" id="s5">
+  <div class="abs step" id="st5" style="left:84px;top:330px">Problème 02</div>
+  <div class="abs badge" id="b5" style="left:70px;top:400px">2</div>
+  <div class="abs t" id="t5" style="left:330px;top:450px;font-size:118px">Invisible<br>sur <em>Google.</em></div>
+  <div class="abs box" id="chart" style="left:84px;top:860px;width:912px;height:460px;padding:40px 48px">
+    <span class="tag">Visites du site</span>
+    <svg class="abs" style="left:48px;top:140px" width="816" height="280" viewBox="0 0 816 280">
+      <path d="M0 270 H816 M0 0 V270" stroke="currentColor" stroke-width="3"/>
+      <path d="M0 200 H816 M0 130 H816 M0 60 H816" stroke="currentColor" stroke-opacity=".18" stroke-width="2" stroke-dasharray="10 10"/>
+      <path id="flat" d="M0 252 L120 254 L240 250 L360 255 L480 251 L600 254 L720 252 L816 253" stroke="#D4FF3F" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="900" stroke-dashoffset="900"/>
+    </svg>
+  </div>
+</div>
+
+<!-- S6 bouton -->
+<div class="scene" id="s6">
+  <div class="abs step" id="st6" style="left:84px;top:330px">Problème 03</div>
+  <div class="abs badge" id="b6" style="left:70px;top:400px">3</div>
+  <div class="abs t" id="t6" style="left:330px;top:450px;font-size:130px">Aucun<br><em>bouton.</em></div>
+  <div class="abs box" id="page6" style="left:84px;top:860px;width:912px;height:460px;padding:44px 48px">
+    <div style="display:flex;gap:12px;margin:-20px 0 30px"><span class="box" style="width:20px;height:20px;border-radius:50%;border-width:2px"></span><span class="box" style="width:20px;height:20px;border-radius:50%;border-width:2px"></span><span class="box" style="width:20px;height:20px;border-radius:50%;border-width:2px"></span></div>
+    <div class="bar" style="width:62%;height:36px;opacity:.85"></div>
+    <div class="bar" style="width:88%;margin-top:30px"></div>
+    <div class="bar" style="width:80%;margin-top:18px"></div>
+    <div class="bar" style="width:52%;margin-top:18px"></div>
+    <div class="box dash" style="width:300px;height:84px;margin-top:40px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px;letter-spacing:.16em;opacity:.5">BOUTON ?</div>
+    <svg id="cursor" class="abs" width="60" height="74" viewBox="0 0 24 30"><path d="M2 2 L2 24 L8 18 L12 28 L16 26 L12 16 L20 16 Z" fill="#101418" stroke="#F2EFE8" stroke-width="1.5"/></svg>
+    <div id="qmark" class="abs" style="width:76px;height:76px;background:var(--cit);border:3px solid #101418;border-radius:8px;color:#101418;font-family:'Bricolage Grotesque';font-weight:800;font-size:60px;display:flex;align-items:center;justify-content:center">?</div>
+  </div>
+</div>
+
+<!-- S7 solution -->
+<div class="scene" id="s7">
+  <div class="abs" style="left:84px;top:330px"><span class="tag" id="k7">La solution</span></div>
+  <div class="abs t" id="t7" style="left:84px;top:450px;font-size:120px">Des sites qui<br>ramènent des<br><em>clients.</em></div>
+  <div class="abs box" id="good" style="left:84px;top:900px;width:912px;height:420px;padding:44px 48px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><div class="bar" style="width:330px;height:34px;opacity:.9"></div><div class="bar" style="width:250px;margin-top:20px"></div></div>
+      <div id="cta7" style="background:var(--cit);color:#101418;border:3px solid var(--line);border-radius:8px;font-weight:800;font-size:32px;letter-spacing:.14em;padding:20px 30px">APPELER</div>
+    </div>
+    <svg class="abs" style="left:48px;top:190px" width="816" height="190" viewBox="0 0 816 190">
+      <path d="M0 185 H816" stroke="currentColor" stroke-opacity=".3" stroke-width="3"/>
+      <path id="up" d="M0 175 C160 170 260 150 360 122 C480 90 560 70 650 40 C720 20 770 10 816 4" stroke="#D4FF3F" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="1000" stroke-dashoffset="1000"/>
+    </svg>
+  </div>
+</div>
+
+<!-- S8 CTA -->
+<div class="scene" id="s8">
+  <div class="abs" style="left:0;right:0;top:400px;text-align:center">
+    <div><span class="tag">Audit gratuit · 48 h</span></div>
+    <div class="t" id="t8" style="font-size:150px;margin-top:50px">Commentez</div>
+    <div id="pill8" style="display:inline-block;margin-top:40px;background:var(--cit);color:#101418;border:5px solid #101418;border-radius:12px;font-family:'Bricolage Grotesque';font-weight:800;font-size:150px;padding:6px 60px 18px;letter-spacing:.02em">SITE</div>
+    <div id="l8" class="t" style="margin-top:50px;font-size:72px">et recevez l'audit<br>de votre <em>site.</em></div>
+    <div class="cote" id="c8" style="margin:56px auto 0;width:620px"><i></i><span>arianstudio.fr</span></div>
+  </div>
+</div>
+
+<div id="wipe"></div>
+<div id="subs"></div>
+<div id="prog"></div>
+</div>
+<script>
+const P = new URLSearchParams(location.search);
+const TL = JSON.parse(decodeURIComponent(P.get('tl'))), LINES = JSON.parse(decodeURIComponent(P.get('lines'))), VO = JSON.parse(decodeURIComponent(P.get('vo')));
+const LEAD = 0.25; window.DURATION = TL._end;
+const THEME = {s1:'dark',s2:'light',s3:'dark',s4:'light',s5:'dark',s6:'light',s7:'dark',s8:'light'};
+const $ = s => document.querySelector(s);
+const clamp = (x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const eo = x => 1-Math.pow(1-clamp(x),3);
+const eio = x => { x=clamp(x); return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2; };
+const eback = x => { x=clamp(x); const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
+const ids = Object.keys(TL).filter(k=>k!=='_end');
+$('#results').innerHTML = ['Concurrent A','Concurrent B','Concurrent C'].map((n,i)=>`
+ <div class="res box" style="display:flex;gap:24px;align-items:center;padding:20px 24px;opacity:0">
+   <div class="box" style="width:76px;height:76px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque';font-weight:800;font-size:40px">${'ABC'[i]}</div>
+   <div style="flex:1"><div style="font-weight:800;font-size:38px">${n}</div><div class="bar" style="height:16px;width:${[80,70,74][i]}%;margin-top:12px"></div></div>
+   <span class="tag" style="font-size:22px">Top ${i+1}</span>
+ </div>`).join('');
+const SUBS = {};
+for (const [id, txt] of LINES) {
+  const words = txt.split(' '); const total = words.reduce((a,w)=>a+w.length+1,0);
+  let acc = 0; const d = VO[id];
+  SUBS[id] = words.map(w=>{ const s = acc/total*d*0.96; acc += w.length+1; return {w, s}; });
+}
+function subs(id, lt, fade){
+  const box=$('#subs'), arr=SUBS[id], vt=lt-LEAD;
+  const shown=arr.filter(o=>vt>=o.s);
+  if(!shown.length){ box.innerHTML=''; return; }
+  const last=shown.length-1, speaking = vt < VO[id]+0.1;
+  box.innerHTML='<span class="ln">'+shown.map((o,i)=>`<span class="w${i===last&&speaking?' cur':''}" style="opacity:1">${o.w}</span>`).join(' ')+'</span>';
+}
+window.renderFrame = function(t){
+  t = clamp(t,0,DURATION-0.001);
+  let cur = ids[ids.length-1];
+  for (const id of ids){ const [s,d]=TL[id]; if (t>=s && t<s+d){cur=id;break;} }
+  $('#stage').className = THEME[cur];
+  ids.forEach(id=>{ $('#'+id).style.display = id===cur?'block':'none'; });
+  const [s0,d0]=TL[cur]; const lt=t-s0; const sc=$('#'+cur);
+  // fond : la grille glisse doucement
+  $('#grid').style.transform=`translate(${-(t*14)%200}px,${-(t*22)%200}px)`;
+  $('#prog').style.width=(t/DURATION*1080)+'px';
+  // volet citron centré sur chaque coupe (alterne horizontal / vertical)
+  const w=$('#wipe'); w.style.display='none';
+  ids.forEach((id,i)=>{ if(i===0) return; const c=TL[id][0]; const u=(t-(c-0.28))/0.56; if(u>=0&&u<=1){
+    w.style.display='block'; const x=(1-2*eio(u))*100; w.style.transform = i%2 ? `translateX(${x}%)` : `translateY(${x}%)`; } });
+  const fade = cur==='s8'?0:clamp((lt-(d0-0.25))/0.25);
+  subs(cur, lt, fade); $('#subs').style.opacity=1-fade;
+  const inP = eo(lt/0.45);
+  if(cur==='s1'){
+    $('#k1').style.opacity=eo(lt/0.3);
+    ['.w1','.w2','.w3'].forEach((c,i)=>{ const st=0.1+i*0.3; const p=eback((lt-st)/0.42); const el=sc.querySelector(c);
+      el.style.opacity=clamp((lt-st)/0.12); el.style.transform=`translateY(${(1-clamp(p))*120}px) scale(${0.85+0.15*p})`; el.style.transformOrigin='0 100%'; });
+    $('#c1').style.width = (eio((lt-0.9)/0.6)*620)+'px'; $('#c1').style.opacity=clamp((lt-0.9)/0.15);
+  }
+  if(cur==='s2'){
+    const p=eback((lt-0.05)/0.5); $('#search').style.transform=`translateY(${(1-clamp(p))*220}px)`; $('#search').style.opacity=clamp(lt/0.2);
+    const q='artisan près de chez moi'; const n=Math.floor(clamp((lt-0.3)/0.85)*q.length); $('#q').textContent=q.slice(0,n);
+    $('#caret').style.opacity=(n<q.length||Math.floor(t*3)%2===0)?1:0;
+    sc.querySelectorAll('.res').forEach((r,i)=>{ const pp=eo((lt-1.15-i*0.18)/0.3); r.style.opacity=pp; r.style.transform=`translateX(${(1-pp)*80}px)`; });
+    const pm=eback((lt-1.9)/0.4); $('#mine').style.opacity=clamp((lt-1.9)/0.15); $('#mine').style.transform=`scale(${0.9+0.1*pm})`;
+  }
+  if(cur==='s3'){
+    const p=eback(lt/0.5); $('#phone').style.transform=`translateY(${(1-clamp(p))*300}px) rotate(${Math.sin(lt*36)*2*clamp((lt-0.5)/0.2)*(lt<2.6?1:0)}deg)`;
+    $('#accept').style.boxShadow=`0 0 0 ${8+Math.abs(Math.sin(lt*5))*26}px rgba(212,255,63,.28)`;
+    const pv=eback((lt-1.15)/0.35); $('#pasvous').style.opacity=clamp((lt-1.15)/0.08); $('#pasvous').style.transform=`rotate(7deg) scale(${0.3+0.7*pv})`;
+  }
+  if(cur==='s4'||cur==='s5'||cur==='s6'){
+    const n=cur[1];
+    $('#st'+n).style.opacity=eo(lt/0.3);
+    const pb=eback((lt-0.05)/0.5); $('#b'+n).style.transform=`translateY(${(1-clamp(pb))*-160}px) scale(${0.6+0.4*pb})`; $('#b'+n).style.opacity=clamp(lt/0.15);
+    const pt=eo((lt-0.25)/0.45); $('#t'+n).style.opacity=pt; $('#t'+n).style.transform=`translateX(${(1-pt)*90}px)`;
+    const card=sc.querySelector('.box.abs'); const pc=eback((lt-0.5)/0.5); card.style.opacity=clamp((lt-0.5)/0.15); card.style.transform=`translateY(${(1-clamp(pc))*200}px)`;
+    if(n==='4'){ $('#spin').style.transform=`rotate(${lt*420}deg)`; const w=32*eo((lt-0.8)/1.0); $('#lbar').style.width=w+'%';
+      $('#sec').textContent = (Math.max(0,lt-0.8)*1.0).toFixed(1).replace('.',',')+' s'; }
+    if(n==='5'){ $('#flat').setAttribute('stroke-dashoffset',900*(1-eo((lt-0.9)/1.5))); }
+    if(n==='6'){ const cx=500+Math.sin(lt*2.1)*280, cy=170+Math.cos(lt*3)*100; $('#cursor').style.left=cx+'px'; $('#cursor').style.top=cy+'px';
+      const q=$('#qmark'); q.style.left=(cx+56)+'px'; q.style.top=(cy-70)+'px'; const pq=eback((lt-1.0)/0.3); q.style.opacity=clamp((lt-1.0)/0.08); q.style.transform=`scale(${pq}) rotate(${(1-clamp(pq))*20}deg)`; }
+  }
+  if(cur==='s7'){
+    $('#k7').style.opacity=eo(lt/0.3);
+    const pt=eo((lt-0.15)/0.5); $('#t7').style.opacity=pt; $('#t7').style.transform=`translateY(${(1-pt)*70}px)`;
+    const pg=eback((lt-0.6)/0.5); $('#good').style.opacity=clamp((lt-0.6)/0.15); $('#good').style.transform=`translateY(${(1-clamp(pg))*200}px)`;
+    $('#up').setAttribute('stroke-dashoffset',1000*(1-eo((lt-1.0)/1.5)));
+    $('#cta7').style.transform=`scale(${1+0.07*Math.max(0,Math.sin((lt-1.3)*7))*clamp(lt-1.3)})`;
+  }
+  if(cur==='s8'){
+    const p1=eo(lt/0.4); $('#t8').style.opacity=p1; $('#t8').style.transform=`translateY(${(1-p1)*60}px)`;
+    const pp=eback((lt-0.3)/0.45); $('#pill8').style.transform=`scale(${clamp(pp,0,1.3)}) rotate(${(1-clamp(pp))*-10}deg)`;
+    $('#pill8').style.boxShadow=`0 0 0 ${Math.abs(Math.sin(lt*4))*22*clamp(lt-0.8)}px rgba(212,255,63,.35)`;
+    const p3=eo((lt-0.8)/0.4); $('#l8').style.opacity=p3; $('#l8').style.transform=`translateY(${(1-p3)*40}px)`;
+    $('#c8').style.width=(eio((lt-1.3)/0.6)*620)+'px'; $('#c8').style.opacity=clamp((lt-1.3)/0.15);
+  }
+  sc.style.opacity = 1;
+};
+document.body.dataset.ready='1';
+</script></body></html>

@@ -9,14 +9,22 @@ Chaque dossier `productions/<reel>/` contient :
 - `frames.py` : `python3 frames.py stills 1.5 4.6 …` (images de contrôle) puis `python3 frames.py video` ;
 - `sfx.py` : voix + sons d'animation (whoosh, pops, clics, chimes) → `python3 sfx.py mix.wav`.
 
+## Direction artistique (obligatoire)
+- **Uniquement noir #101418, blanc crème #F2EFE8 et jaune citron #D4FF3F** (DA « planche » d'arianstudio.fr). Aucune autre couleur (pas de rouge, vert ou bleu).
+- Habillage planche : grille de plan, cadre et repères de coupe, « ARIAN *STUDIO* », étiquette « Planche 0X · Sujet » en haut à droite, cartouche en bas (arianstudio.fr · Audit gratuit · 48 h · Réel n° X), étiquettes carrées à bordure, croquis au trait (pointillés pour le « mauvais »), mot clé en italique surligné citron, cotes.
+- Fond qui alterne noir / crème d'une scène à l'autre, volet citron sur chaque coupe.
+- Sous-titres = texte exact de la voix, dans une boîte inversée (crème sur fond noir, noire sur fond crème), mots qui apparaissent au fil de la voix, mot en cours surligné citron.
+- Modèle complet : `productions/reel-13-site-invisible/`.
+
 ## Voix (Kokoro, français « ff_siwis »)
 ```
 pip install --break-system-packages kokoro-onnx soundfile
 curl -L -o kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
 curl -L -o voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
 ```
-Génération : `Kokoro(onnx, bin).create(texte, voice="ff_siwis", speed=1.08, lang="fr-fr")`, une ligne par fichier `vo/<scène>.wav`,
-silences coupés, puis `timeline.json` = durée de chaque scène = voix + 0,25 s avant + 0,45 s après.
+Génération : `productions/outils/voice.py` → `synth(texte, "kokoro", "vo/<scène>.wav", 1.0)` (débit naturel 1.0, traitement « studio » : chaleur, de-esser, compression, petite pièce). Écrire le texte comme on le dit (« Premier problème : », « Résultat ? », points de suspension).
+Autres voix possibles avec le même outil : `pierre`, `jessica` (Piper UPMC) et `tom` (Piper) — modèles sur https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-fr_FR-upmc-medium.tar.bz2 (et …-tom-medium), `pip install piper-tts`.
+Puis puis `timeline.json` = durée de chaque scène = voix + 0,25 s avant + 0,45 s après.
 
 ## Assemblage
 ```
