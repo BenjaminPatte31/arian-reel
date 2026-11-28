@@ -68,3 +68,4 @@ Programmé cette semaine :
 - Décision de Benjamin : 1 Reel par semaine, travaillé le samedi pour la semaine suivante ; voix + sons d'animation, sans musique (il la met lui-même et publie à la main).
 - Reel 13 « Votre site existe… mais Google ne le voit pas » (30 s), refait à la demande de Benjamin : DA planche uniquement noir / crème / citron, voix plus naturelle (débit 1.0 + traitement studio) → `reels/reel-13-site-invisible.mp4`, sources dans `productions/reel-13-site-invisible/`. Échantillon de 4 voix envoyé pour choisir (actuelle, Pierre, Jessica, Tom).
 - Metricool : 01/12 18 h maintenu (déjà programmé) ; 03/12 passé en brouillon (gardé pour plus tard).
+- Voix : Benjamin préfère Jessica parmi les voix de synthèse, mais trouve qu'on entend que c'est une IA. Prochaine étape : Enzo enregistre le texte au dictaphone, on nettoie (outil `productions/outils/voix_enregistree.py`).

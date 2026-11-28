@@ -16,7 +16,13 @@ Chaque dossier `productions/<reel>/` contient :
 - Sous-titres = texte exact de la voix, dans une boîte inversée (crème sur fond noir, noire sur fond crème), mots qui apparaissent au fil de la voix, mot en cours surligné citron.
 - Modèle complet : `productions/reel-13-site-invisible/`.
 
-## Voix (Kokoro, français « ff_siwis »)
+## Voix
+**Priorité : la vraie voix d'Enzo** (dictaphone). Lui envoyer le texte (`texte-voix-enzo.md` : une phrase, 2 s de silence, la suivante),
+puis `python3 productions/outils/voix_enregistree.py <enregistrement> productions/<reel> <nb_phrases>` : découpe, nettoyage, `vo/`, `timeline.json`.
+Les sous-titres doivent reprendre ce qu'il dit vraiment : réécouter et corriger `lines.json` si besoin.
+À défaut : voix de synthèse **Jessica** (choix de Benjamin, 29/11) via `voice.py` → `synth(texte, "jessica", ..., 1.0)`.
+
+## Voix de synthèse (Kokoro « ff_siwis » et Piper)
 ```
 pip install --break-system-packages kokoro-onnx soundfile
 curl -L -o kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx

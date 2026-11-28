@@ -14,10 +14,12 @@ def _kokoro(text, speed):
         _k = Kokoro(str(D / "kokoro-v1.0.onnx"), str(D / "voices-v1.0.bin"))
     return _k.create(text, voice="ff_siwis", speed=speed, lang="fr-fr")
 
+PIPER_NOISE = (0.75, 0.9)  # variation de timbre / de rythme : un peu plus vivant que le réglage d'usine
+
 def _piper(text, model, speaker, speed):
     from piper import PiperVoice, SynthesisConfig
     v = PiperVoice.load(str(model))
-    cfg = SynthesisConfig(speaker_id=speaker, length_scale=1 / speed, noise_scale=0.667, noise_w_scale=0.8)
+    cfg = SynthesisConfig(speaker_id=speaker, length_scale=1 / speed, noise_scale=PIPER_NOISE[0], noise_w_scale=PIPER_NOISE[1])
     chunks = list(v.synthesize(text, syn_config=cfg))
     a = np.concatenate([c.audio_float_array for c in chunks])
     return a, v.config.sample_rate
@@ -29,8 +31,16 @@ VOICES = {
     "pierre": lambda t, s: _piper(t, D / "vits-piper-fr_FR-upmc-medium/fr_FR-upmc-medium.onnx", 1, s),
 }
 
+# Prononciations corrigées pour la voix (les sous-titres gardent l'orthographe normale)
+SAY = {"Arian Studio": "Ariane Studio", "arianstudio.fr": "Ariane Studio point F R", "…": ",", "SITE": "site"}
+
+def say(text):
+    for a, b in SAY.items():
+        text = text.replace(a, b)
+    return text
+
 def synth(text, voice, out_wav, speed=1.0):
-    a, sr = VOICES[voice](text, speed)
+    a, sr = VOICES[voice](say(text), speed)
     a = np.asarray(a, dtype=np.float32)
     idx = np.where(np.abs(a) > 0.01)[0]
     a = a[max(0, idx[0] - int(0.01 * sr)): idx[-1] + int(0.05 * sr)]
