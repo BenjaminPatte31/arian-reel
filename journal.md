@@ -71,3 +71,4 @@ Programmé cette semaine :
 - Voix : Benjamin préfère Jessica parmi les voix de synthèse, mais trouve qu'on entend que c'est une IA. Prochaine étape : Enzo enregistre le texte au dictaphone, on nettoie (outil `productions/outils/voix_enregistree.py`).
 - Reel 13 refait avec la vraie voix d'Enzo (dictaphone, lu d'une traite, ~23 s) : nettoyage, transcription et calage mot à mot → `reels/reel-13-site-invisible-voix-enzo.mp4` (version à publier). Enzo a dit « il est introuvable » et « rien ne vous pousse à vous appeler » : sous-titres alignés sur ce qu'il dit.
 - 29/11 : Enzo a réenregistré (texte d'origine, mieux rythmé) → Reel 13 refait, calage automatique avec `caler.py`. Version finale : `reels/reel-13-site-invisible-voix-enzo.mp4`.
+- 29/11 : Reel Metricool du 01/12 (premier écran) passé en brouillon à la demande de Benjamin ; c'est le Reel 13 (voix d'Enzo) qui sort mardi 01/12 vers 18 h, publié à la main. Rappel dans le Pilotage (tâche insta-reel13-publier).
