@@ -44,3 +44,9 @@ ffmpeg -i mix.wav -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 mix_n.wav
 ffmpeg -framerate 30 -i frames/f%05d.jpg -i mix_n.wav -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart out.mp4
 ```
 Toujours regarder une planche d'images clés avant le rendu complet. Chaque Reel a son propre design (ne pas recopier le précédent).
+
+## HyperFrames (installé le 29/11/2026)
+- Skills officielles HeyGen (Apache 2.0, usage commercial libre) dans `.agents/skills/` (liens dans `.claude/skills/`) : `hyperframes`, `hyperframes-cli`, `hyperframes-registry` (effets prêts : titres, transitions, cartes), `media-use`, etc.
+- Même principe que nos Reels (HTML → vidéo image par image) mais avec GSAP et une bibliothèque d'effets : à utiliser pour des animations plus riches. Testé dans le bac à sable : rendu OK.
+- CLI : `node .agents/skills/hyperframes/scripts/plugin-cli.mjs <init|check|render>`. Format Reel : 1080×1920, 30 fps. Garder la DA planche (3 couleurs) et nos outils voix (Enzo / Jessica).
+- La skill envoie une « note d'usage » anonyme à HeyGen au démarrage : la sauter (ne pas lancer `events`).
