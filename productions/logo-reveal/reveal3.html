@@ -1,0 +1,162 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#000}
+#cam{position:absolute;inset:0}
+#glow{position:absolute;left:540px;top:960px;width:1300px;height:1300px;margin:-650px 0 0 -650px;border-radius:50%;opacity:0}
+#logo{position:absolute;left:540px;top:960px}
+#fillwrap{position:absolute;inset:0}
+.Afill{position:absolute;inset:0;-webkit-mask:url(A_mask.png) center/contain no-repeat;mask:url(A_mask.png) center/contain no-repeat;background:#fff}
+#draw{position:absolute;inset:0;overflow:visible}
+#txt{position:absolute;left:0;width:1080px;text-align:center;font-family:'Montserrat';color:#000;white-space:nowrap;line-height:1}
+#txt span{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:6px}
+#txt span i{display:inline-block;font-style:normal}
+#parts{position:absolute;inset:0}
+#parts b{position:absolute;display:block}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#grain{position:absolute;inset:-50px;opacity:.06;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+</style></head><body>
+<div id="stage"><div id="cam">
+  <div id="glow"></div>
+  <div id="logo">
+    <div id="fillwrap"><div class="Afill"></div></div>
+    <svg id="draw" viewBox="0 0 1203 1122" preserveAspectRatio="none">
+      <defs><filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <g id="guides" stroke-linecap="round" fill="none"></g>
+      <g id="outlines" fill="none" stroke-linejoin="round" stroke-linecap="round" filter="url(#gl)"></g>
+      <circle id="head" r="16" fill="#D4FF3F" filter="url(#gl)"/>
+      <line id="streak" stroke="#fff" stroke-linecap="round" filter="url(#gl)"/>
+    </svg>
+  </div>
+  <div id="parts"></div>
+  <div id="txt"></div>
+</div>
+<div id="flash"></div>
+<div id="grain"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,x)=>a+(b-a)*x;
+const eo=x=>1-Math.pow(1-clamp(x),3);
+const eo5=x=>1-Math.pow(1-clamp(x),5);
+const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
+const esin=x=>0.5-0.5*Math.cos(Math.PI*clamp(x));
+const eback=x=>{x=clamp(x);const c1=1.9,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2);};
+let seed=11; const rnd=()=>{seed=(seed*16807)%2147483647; return seed/2147483647;};
+const CONT=JSON.parse(decodeURIComponent(new URLSearchParams(location.search).get('c')));
+const AR=1203/1122, BIG=600;
+const FIN={w:494, top:642}, TXT_W=820, TXT_CAP=64, GAP=111;
+window.DURATION=7.0;
+// temps clés
+const T_DOT=0.08, T_DRAW0=0.42, T_DRAW1=1.62, T_FILL=1.52, T_FILLEND=1.86;
+const V={W:['#000000','#FFFFFF'], C:['#101418','#D4FF3F'], B:['#FFFFFF','#000000']};
+const SW=[['C',2.40],['B',2.62],['W',2.80],['C',2.95],['B',3.08],['W',3.19],['C',3.29],['B',3.38],['W',3.47],['C',3.56],['B',3.66]];
+window.SWITCHES=SW.map(s=>s[1]);
+const START=[9,1112], TIP=[1174,7];
+// contours du A
+const OUT=$('#outlines'); const paths=[];
+CONT.forEach((c,i)=>{ const d='M'+c.pts.map(p=>p.join(',')).join(' L')+' Z';
+  for(const col of ['#D4FF3F','#FFFFFF']){ const p=document.createElementNS(NS,'path'); p.setAttribute('d',d); p.setAttribute('stroke',col);
+    p.setAttribute('stroke-width', col==='#FFFFFF'?11:20); p.style.opacity=col==='#FFFFFF'?1:0.55; OUT.appendChild(p);
+    paths.push({el:p, hole:c.hole, len:0, col, i}); } });
+paths.forEach(p=>{ p.len=p.el.getTotalLength(); });
+const outer=paths.find(p=>!p.hole && p.col==='#FFFFFF');
+// lignes de construction (style plan)
+const G=$('#guides'); const guides=[];
+function gl(x1,y1,x2,y2,col,w,dash,t0,t1){ const l=document.createElementNS(NS,'line'); l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+  l.setAttribute('stroke',col); l.setAttribute('stroke-width',w); if(dash) l.setAttribute('stroke-dasharray',dash); G.appendChild(l);
+  const L=Math.hypot(x2-x1,y2-y1); guides.push({el:l,L,t0,t1,dash}); }
+const dx=TIP[0]-START[0], dy=TIP[1]-START[1];
+gl(START[0]-dx*0.35,START[1]-dy*0.35, TIP[0]+dx*0.25,TIP[1]+dy*0.25,'#D4FF3F',5,null,0.12,0.6);   // diagonale de la flèche
+gl(-260,1116,1460,1116,'#FFFFFF',3,null,0.18,0.62);                                               // ligne de base
+gl(-260,6,1460,6,'#FFFFFF',2,'14 14',0.24,0.66);                                                  // hauteur de flèche
+gl(600,-220,600,1340,'#FFFFFF',2,'14 14',0.22,0.64);                                              // axe
+const circ=document.createElementNS(NS,'circle'); circ.setAttribute('cx',600); circ.setAttribute('cy',560); circ.setAttribute('fill','none');
+circ.setAttribute('stroke','#FFFFFF'); circ.setAttribute('stroke-width',2.5); G.appendChild(circ);
+// particules (à la pointe de la flèche)
+const PT=$('#parts'); const parts=[];
+for(let i=0;i<34;i++){ const a=-0.66+(rnd()-0.5)*2.2, v=400+rnd()*1200, s=5+rnd()*11, life=0.45+rnd()*0.6, c=rnd()<.45?'#D4FF3F':'#fff';
+  const el=document.createElement('b'); el.style.width=s+'px'; el.style.height=s+'px'; el.style.background=c; el.style.borderRadius=rnd()<.5?'2px':'50%';
+  PT.appendChild(el); parts.push({a,v,s,life,el}); }
+// texte final
+const words=[['ARIAN',700],[' ',400],['STUDIO',400]];
+const txt=$('#txt'); txt.style.fontSize='92px';
+txt.innerHTML=words.map(([w,f])=>[...w].map(c=>`<span style="font-weight:${f}"><i>${c}</i></span>`).join('')).join('');
+let fitted=false;
+function fit(){ let ls=0.1; for(let k=0;k<25;k++){ txt.style.letterSpacing=ls+'em'; const w=[...txt.children].reduce((a,c)=>a+c.getBoundingClientRect().width,0); ls+=(TXT_W-w)/(txt.children.length*92);} }
+const letters=[...txt.querySelectorAll('span i')];
+window.renderFrame=function(t){
+  if(!fitted){fit();fitted=true;}
+  t=clamp(t,0,DURATION-0.001);
+  let st='W'; for(const [v,at] of SW) if(t>=at) st=v;
+  const [bg,fg]=V[st];
+  $('#stage').style.background=bg; $('.Afill').style.background=fg;
+  // taille / position du logo
+  const mp=eio((t-3.85)/0.75);
+  const finH=FIN.w/AR, finCy=FIN.top+finH/2;
+  let w=BIG*(1-mp)+FIN.w*mp, cy=960*(1-mp)+finCy*mp;
+  // léger travelling avant pendant le tracé, petit rebond à la fin du remplissage
+  const push=1.08-0.08*eo((t-0.1)/1.8);
+  const pop=Math.sin(Math.PI*clamp((t-T_FILL)/0.4))*0.05*(t<2.3?1:0);
+  let punch=0; for(const at of window.SWITCHES){ const d=t-at; if(d>=0&&d<0.12) punch=Math.max(punch,1-d/0.12); }
+  w*= (t<2.3?push:1)*(1+pop);
+  const h=w/AR; const L=$('#logo');
+  L.style.width=w+'px'; L.style.height=h+'px'; L.style.marginLeft=(-w/2)+'px'; L.style.marginTop=(-h/2)+'px'; L.style.top=cy+'px';
+  L.style.transform=`scale(${1+0.05*punch}) rotate(${(t<1.9? (1-eo(t/1.9))*-4 : 0) + (punch?Math.sin(t*90)*1.2*punch:0)}deg)`;
+  // 1. lignes de construction
+  guides.forEach(g=>{ const u=eio((t-g.t0)/(g.t1-g.t0)); const fade=1-clamp((t-1.45)/0.4);
+    if(!g.dash){ g.el.setAttribute('stroke-dasharray',`${g.L} ${g.L}`); g.el.setAttribute('stroke-dashoffset', g.L*(1-u)); }
+    g.el.style.opacity=(u>0?1:0)*fade*(g.dash?0.35:0.6); });
+  const cu=eio((t-0.3)/0.55), cr=430; const cc=2*Math.PI*cr;
+  circ.setAttribute('r',cr); circ.setAttribute('stroke-dasharray',`${cc*cu} ${cc}`); circ.setAttribute('transform',`rotate(${-135+t*40} 600 560)`);
+  circ.style.opacity=(cu>0?0.3:0)*(1-clamp((t-1.45)/0.4));
+  // 2. tracé du contour du A (le point citron dessine)
+  const dp=esin((t-T_DRAW0)/(T_DRAW1-T_DRAW0));
+  const fadeOut=1-clamp((t-T_FILL-0.08)/(T_FILLEND-T_FILL));
+  paths.forEach(p=>{ let u = p.hole ? esin((t-T_DRAW0-0.22)/(T_DRAW1-T_DRAW0-0.22)) : dp;
+    if(p.col!=='#FFFFFF') u=clamp(u*1.0-0.02);
+    p.el.setAttribute('stroke-dasharray',`${p.len} ${p.len}`); p.el.setAttribute('stroke-dashoffset',p.len*(1-u));
+    p.el.style.opacity=(t<T_DRAW0?0:1)*fadeOut*(p.col==='#FFFFFF'?1:0.5); });
+  // tête du tracé
+  const hd=$('#head');
+  if(t<T_DRAW0){ const a=eback((t-T_DOT)/0.3); hd.setAttribute('cx',START[0]); hd.setAttribute('cy',START[1]); hd.setAttribute('r',Math.max(0,22*a)); hd.style.opacity=t>=T_DOT?1:0; }
+  else if(dp<1){ const pt=outer.el.getPointAtLength(outer.len*dp); hd.setAttribute('cx',pt.x); hd.setAttribute('cy',pt.y); hd.setAttribute('r',16); hd.style.opacity=1; }
+  else hd.style.opacity=0;
+  // 3. remplissage en diagonale (bas-gauche → pointe de la flèche)
+  const fp=eo((t-T_FILL)/(T_FILLEND-T_FILL));
+  const g=-25+fp*150; const grad=`linear-gradient(38deg,#000 ${g-14}%,rgba(0,0,0,0) ${g}%)`;
+  const FW=$('#fillwrap'); FW.style.webkitMaskImage = t>=T_FILLEND+0.05 ? 'none' : grad; FW.style.maskImage = t>=T_FILLEND+0.05 ? 'none' : grad;
+  FW.style.opacity = t<T_FILL?0:1;
+  // trait de lumière qui sort de la pointe de la flèche
+  const sp=clamp((t-T_FILLEND+0.12)/0.3); const S=$('#streak');
+  const ux=dx/Math.hypot(dx,dy), uy=dy/Math.hypot(dx,dy);
+  S.setAttribute('x1',TIP[0]+ux*eo(sp)*500); S.setAttribute('y1',TIP[1]+uy*eo(sp)*500);
+  S.setAttribute('x2',TIP[0]+ux*eo(sp)*1500); S.setAttribute('y2',TIP[1]+uy*eo(sp)*1500);
+  S.setAttribute('stroke-width',14*(1-sp)); S.style.opacity=sp>0&&sp<1?1:0;
+  // flash + secousse à la fin du remplissage
+  const fl=clamp(1-(t-T_FILLEND)/0.14); $('#flash').style.opacity = t>=T_FILLEND ? 0.45*fl : 0;
+  const sh=t>=T_FILLEND?Math.exp(-(t-T_FILLEND)*12)*12:0;
+  $('#cam').style.transform=`translate(${Math.sin(t*97)*sh}px,${Math.cos(t*83)*sh}px)`;
+  // particules depuis la pointe
+  const tipX=540-w/2+TIP[0]/1203*w, tipY=cy-h/2+TIP[1]/1122*h;
+  parts.forEach(p=>{ const u=(t-T_FILLEND)/p.life; if(u<0||u>1||t>2.35){p.el.style.opacity=0;return;}
+    const d=p.v*(1-Math.exp(-(t-T_FILLEND)*5))/5;
+    p.el.style.left=(tipX+Math.cos(p.a)*d-p.s/2)+'px'; p.el.style.top=(tipY+Math.sin(p.a)*d-p.s/2)+'px';
+    p.el.style.opacity=1-u; p.el.style.transform=`scale(${1-u*0.6}) rotate(${u*220}deg)`; });
+  // lueur
+  const glo=(st==='W'||st==='C')?clamp((t-0.4)/1.2)*(1-mp):0;
+  $('#glow').style.opacity=glo;
+  $('#glow').style.background=st==='C'?'radial-gradient(circle,rgba(212,255,63,.17),rgba(212,255,63,0) 60%)':'radial-gradient(circle,rgba(255,255,255,.13),rgba(255,255,255,0) 60%)';
+  $('#grain').style.opacity=st==='B'?0.035:0.07;
+  // texte final
+  const txtTop=FIN.top+finH+GAP-(92-TXT_CAP)*0.62; txt.style.top=txtTop+'px';
+  letters.forEach((el,i)=>{ const p=eo5((t-4.35-i*0.045)/0.5); el.style.transform=`translateY(${(1-p)*115}%)`; });
+  txt.style.opacity=t>=4.3?1:0;
+};
+document.body.dataset.ready='1';
+</script></body></html>
