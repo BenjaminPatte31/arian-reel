@@ -3,106 +3,138 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
-#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#000;perspective:1600px}
-.abs{position:absolute}
-#glow{position:absolute;left:540px;top:960px;width:1200px;height:1200px;margin:-600px 0 0 -600px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 60%);opacity:0}
-#ring{position:absolute;left:0;top:0}
-#dot{position:absolute;left:540px;top:960px;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#fff}
-#streak{position:absolute;left:540px;top:960px;width:1700px;height:16px;margin:-8px 0 0 -850px;
-  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95) 70%,#fff 78%,rgba(255,255,255,0));filter:blur(2px);opacity:0}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#000}
+#cam{position:absolute;inset:0;perspective:1600px}
+#glow{position:absolute;left:540px;top:960px;width:1300px;height:1300px;margin:-650px 0 0 -650px;border-radius:50%;opacity:0}
+svg.full{position:absolute;left:0;top:0}
 #logo{position:absolute;left:540px;top:960px;transform-style:preserve-3d}
-#sweep{position:absolute;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-#A{width:100%;height:100%;-webkit-mask:url(A_mask.png) center/contain no-repeat;mask:url(A_mask.png) center/contain no-repeat;background:#fff}
+.layer{position:absolute;inset:0}
+.Afill{position:absolute;inset:0;-webkit-mask:url(A_mask.png) center/contain no-repeat;mask:url(A_mask.png) center/contain no-repeat;background:#fff}
 #txt{position:absolute;left:0;width:1080px;text-align:center;font-family:'Montserrat';color:#000;white-space:nowrap;line-height:1}
-#txt span{display:inline-block;overflow:hidden;vertical-align:top}
+#txt span{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:6px}
 #txt span i{display:inline-block;font-style:normal}
-#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#parts{position:absolute;inset:0}
+#parts b{position:absolute;display:block}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#grain{position:absolute;inset:-50px;opacity:.06;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
 </style></head><body>
-<div id="stage">
+<div id="stage"><div id="cam">
   <div id="glow"></div>
-  <svg id="ring" width="1080" height="1920" viewBox="0 0 1080 1920"><circle id="rc" cx="540" cy="960" r="10" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round"/></svg>
-  <div id="dot"></div>
-  <div id="streak"></div>
-  <div id="logo"><div id="sweep"><div id="A"></div></div></div>
+  <svg class="full" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <g id="lines"></g>
+    <circle id="r1" cx="540" cy="960" fill="none" stroke="#fff" stroke-linecap="round"/>
+    <circle id="r2" cx="540" cy="960" fill="none" stroke="#D4FF3F" stroke-linecap="round"/>
+    <circle id="r3" cx="540" cy="960" fill="none" stroke="#fff" stroke-linecap="round"/>
+    <circle id="core" cx="540" cy="960" r="0" fill="#fff"/>
+    <circle id="sw1" cx="540" cy="960" fill="none" stroke="#fff"/>
+    <circle id="sw2" cx="540" cy="960" fill="none" stroke="#D4FF3F"/>
+  </svg>
+  <div id="logo"></div>
+  <div id="parts"></div>
   <div id="txt"></div>
-  <div id="flash"></div>
+</div>
+<div id="flash"></div>
+<div id="grain"></div>
 </div>
 <script>
 const $=s=>document.querySelector(s);
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,x)=>a+(b-a)*x;
 const eo=x=>1-Math.pow(1-clamp(x),3);
 const eo5=x=>1-Math.pow(1-clamp(x),5);
+const ei=x=>Math.pow(clamp(x),3);
 const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
-const eback=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2);};
-const AR=1203/1122;                    // largeur / hauteur du A
-// Mise en page finale (d'après le logo « ARIAN STUDIO ») : A 494 px de large, texte 820 px, écart 111 px
-const FIN={w:494, cx:540, top:642}, TXT_W=820, TXT_CAP=64, GAP=111;
-const BIG=600;                         // largeur du A seul pendant le reveal
+const eback=x=>{x=clamp(x);const c1=2.2,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2);};
+let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647; return seed/2147483647;};
+const AR=1203/1122, BIG=600;
+const FIN={w:494, top:642}, TXT_W=820, TXT_CAP=64, GAP=111;
 window.DURATION=7.0;
-// états de couleur : [fond, logo]
+const T_IMPACT=0.92, T_LAND=1.45;
 const V={W:['#000000','#FFFFFF'], C:['#101418','#D4FF3F'], B:['#FFFFFF','#000000']};
 const SW=[['C',2.40],['B',2.62],['W',2.80],['C',2.95],['B',3.08],['W',3.19],['C',3.29],['B',3.38],['W',3.47],['C',3.56],['B',3.66]];
 window.SWITCHES=SW.map(s=>s[1]);
-// texte
+// morceaux du A (coupes en biais)
+const PIECES=[
+  {clip:'polygon(0 0,36% 0,52% 100%,0 100%)',    from:[-900, 520,-70,1.6], t0:0.95},
+  {clip:'polygon(36% 0,69% 0,85% 100%,52% 100%)',from:[ 120,1100, 50,1.4], t0:1.03},
+  {clip:'polygon(69% 0,100% 0,100% 100%,85% 100%)',from:[950,-900, 35,1.7], t0:1.10},
+];
+const DUR_P=0.36;
+const L=$('#logo');
+PIECES.forEach(p=>{ p.els=[]; for(let g=3;g>=0;g--){ const d=document.createElement('div'); d.className='layer'; d.style.clipPath=p.clip;
+  d.innerHTML='<div class="Afill"></div>'; d.dataset.g=g; L.appendChild(d); p.els.push(d);} });
+const full=document.createElement('div'); full.className='layer'; full.innerHTML='<div class="Afill"></div>'; L.appendChild(full);
+function pieceAt(p,t){ const u=(t-p.t0)/DUR_P; if(u<0) return null; const e=eback(u);
+  return {x:p.from[0]*(1-e), y:p.from[1]*(1-e), r:p.from[2]*(1-e), s:lerp(p.from[3],1,e), blur:(1-eo(u))*14}; }
+const LN=$('#lines'); const lines=[];
+for(let i=0;i<28;i++){ const a=rnd()*Math.PI*2, len=120+rnd()*260, d0=650+rnd()*500, w=2+rnd()*5, c=rnd()<.25?'#D4FF3F':'#fff';
+  const el=document.createElementNS('http://www.w3.org/2000/svg','line'); el.setAttribute('stroke',c); el.setAttribute('stroke-width',w); el.setAttribute('stroke-linecap','round');
+  LN.appendChild(el); lines.push({a,len,d0,el,dl:rnd()*0.15}); }
+const PT=$('#parts'); const parts=[];
+for(let i=0;i<46;i++){ const a=rnd()*Math.PI*2, v=500+rnd()*1300, s=5+rnd()*12, life=0.5+rnd()*0.7, c=rnd()<.35?'#D4FF3F':'#fff', sq=rnd()<.5;
+  const el=document.createElement('b'); el.style.width=s+'px'; el.style.height=s+'px'; el.style.background=c; el.style.borderRadius=sq?'2px':'50%';
+  PT.appendChild(el); parts.push({a,v,s,life,el,ox:(rnd()-.5)*300,oy:(rnd()-.5)*260}); }
 const words=[['ARIAN',700],[' ',400],['STUDIO',400]];
-$('#txt').innerHTML=words.map(([w,f])=>[...w].map(c=>`<span style="font-weight:${f}"><i>${c===' '?'&nbsp;':c}</i></span>`).join('')).join('');
 const txt=$('#txt'); txt.style.fontSize='92px';
-// ajuste l'espacement pour atteindre la largeur cible
+txt.innerHTML=words.map(([w,f])=>[...w].map(c=>`<span style="font-weight:${f}"><i>${c}</i></span>`).join('')).join('');
 let fitted=false;
-function fit(){ let ls=0.1; for(let k=0;k<25;k++){ txt.style.letterSpacing=ls+'em'; const w=[...txt.children].reduce((a,c)=>a+c.getBoundingClientRect().width,0); ls+=(TXT_W-w)/(txt.children.length*92); } window.LS=ls; }
+function fit(){ let ls=0.1; for(let k=0;k<25;k++){ txt.style.letterSpacing=ls+'em'; const w=[...txt.children].reduce((a,c)=>a+c.getBoundingClientRect().width,0); ls+=(TXT_W-w)/(txt.children.length*92);} }
 const letters=[...txt.querySelectorAll('span i')];
+function ring(el,r,w,arc,rot,op){ r=Math.max(0,r); el.setAttribute('r',r); el.setAttribute('stroke-width',Math.max(0,w)); const c=2*Math.PI*Math.max(r,0.01);
+  el.setAttribute('stroke-dasharray',`${arc*c} ${c}`); el.setAttribute('transform',`rotate(${rot} 540 960)`); el.style.opacity=op; }
 window.renderFrame=function(t){
   if(!fitted){fit();fitted=true;}
   t=clamp(t,0,DURATION-0.001);
-  // couleurs
   let st='W'; for(const [v,at] of SW) if(t>=at) st=v;
   const [bg,fg]=V[st];
-  $('#stage').style.background=bg; $('#A').style.background=fg;
-  // 1. point + anneau (0 → 1.0 s)
-  const pd=eback(t/0.28), shrink=clamp((t-0.55)/0.15);
-  $('#dot').style.transform=`scale(${clamp(pd,0,1.3)*(1-shrink)})`;
-  $('#dot').style.opacity=t<0.72?1:0;
-  const rp=clamp((t-0.28)/0.7);
-  const r=30+eo(rp)*900, sw=Math.max(0,170*Math.pow(1-eo(rp),1.3));
-  const rc=$('#rc'); rc.setAttribute('r',r); rc.setAttribute('stroke-width',sw);
-  const circ=2*Math.PI*r, arc=circ*(0.08+0.42*Math.sin(Math.PI*clamp(rp)));
-  rc.setAttribute('stroke-dasharray',`${arc} ${circ}`); rc.setAttribute('transform',`rotate(${-200+eo(rp)*300} 540 960)`);
-  $('#ring').style.opacity = (t>0.3 && t<1.1)?1:0;
-  // 2. éclair en diagonale, le long de la flèche du A (0.85 → 1.2 s)
-  const sp=clamp((t-0.85)/0.32);
-  $('#streak').style.opacity = sp>0&&sp<1 ? Math.sin(Math.PI*sp) : 0;
-  $('#streak').style.transform=`rotate(-38deg) translateX(${-900+eo(sp)*1800}px)`;
-  // 3. le A apparaît (0.95 → 1.9 s) : volet diagonal + bascule 3D + flou
-  const ap=clamp((t-0.95)/0.85);
-  let w=BIG*(1.25-0.25*eo5(ap)), cx=540, cy=960;
-  // 5. vers la mise en page finale (3.85 → 4.6 s)
+  $('#stage').style.background=bg; document.querySelectorAll('.Afill').forEach(e=>e.style.background=fg);
+  // 1. trois anneaux qui tournent puis s'effondrent
+  const a1=clamp(eback(t/0.32),0,1.1), a3=clamp(eback((t-0.06)/0.32),0,1.1), col=ei((t-0.55)/(T_IMPACT-0.55)), on=t<T_IMPACT?1:0;
+  ring($('#r1'), 300*a1*(1-col), 34*(1-col*0.4), 0.30+0.25*Math.sin(t*5), -90+t*420, on);
+  ring($('#r2'), 210*a1*(1-col), 18, 0.42, 120-t*560, on);
+  ring($('#r3'), 125*a3*(1-col), 10, 0.62, 40+t*700, on);
+  $('#core').setAttribute('r', t<T_IMPACT ? 18*clamp(eback(t/0.2),0,1.2)*(1-0.6*col)+(col>0.9?30*(col-0.9)/0.1:0) : 0);
+  lines.forEach(l=>{ const u=clamp((t-0.38-l.dl)/(T_IMPACT-0.38-l.dl)); const d=l.d0*(1-ei(u)); const op=u>0&&u<1?Math.sin(Math.PI*u):0;
+    const k=l.len*(1-u*0.7);
+    l.el.setAttribute('x1',540+Math.cos(l.a)*d); l.el.setAttribute('y1',960+Math.sin(l.a)*d);
+    l.el.setAttribute('x2',540+Math.cos(l.a)*(d+k)); l.el.setAttribute('y2',960+Math.sin(l.a)*(d+k)); l.el.style.opacity=op; });
+  const s1=clamp((t-T_IMPACT)/0.45), s2=clamp((t-T_LAND)/0.5);
+  ring($('#sw1'), eo(s1)*1300, 70*(1-eo(s1)), 1, 0, s1>0&&s1<1?1:0);
+  ring($('#sw2'), eo(s2)*1000, 26*(1-eo(s2)), 1, 0, s2>0&&s2<1&&t<2.3?1:0);
+  const f1=clamp(1-(t-T_IMPACT)/0.14), f2=clamp(1-(t-T_LAND)/0.12);
+  $('#flash').style.opacity=(t>=T_IMPACT?0.75*f1:0)+(t>=T_LAND?0.35*f2:0);
+  const sh=(t>=T_IMPACT?Math.exp(-(t-T_IMPACT)*14)*18:0)+(t>=T_LAND?Math.exp(-(t-T_LAND)*12)*12:0);
+  $('#cam').style.transform=`translate(${Math.sin(t*97)*sh}px,${Math.cos(t*83)*sh}px)`;
+  // 2. le A
   const mp=eio((t-3.85)/0.75);
   const finH=FIN.w/AR, finCy=FIN.top+finH/2;
-  w = w*(1-mp)+FIN.w*mp; cy = 960*(1-mp)+finCy*mp;
-  // petit « coup » à chaque changement de couleur
-  let punch=0; for(const at of window.SWITCHES){ const d=t-at; if(d>=0&&d<0.12) punch=Math.max(punch,(1-d/0.12)); }
+  let w=BIG*(1-mp)+FIN.w*mp, cy=960*(1-mp)+finCy*mp;
+  const land=clamp((t-T_LAND)/0.35);
+  w*=1+0.06*Math.sin(Math.PI*land)*(t<2.3?1:0);
+  let punch=0; for(const at of window.SWITCHES){ const d=t-at; if(d>=0&&d<0.12) punch=Math.max(punch,1-d/0.12); }
   const h=w/AR;
-  const L=$('#logo'); L.style.width=w+'px'; L.style.height=h+'px'; L.style.marginLeft=(-w/2)+'px'; L.style.marginTop=(-h/2)+'px';
-  L.style.top=cy+'px';
-  const rotY=(1-eo5(ap))*-38, rotX=(1-eo5(ap))*18, rotZ=(1-eo5(ap))*-6 + (punch? Math.sin(t*90)*1.2*punch:0);
-  L.style.transform=`rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg) scale(${1+0.05*punch})`;
-  L.style.filter=`blur(${(1-eo(ap))*16}px)`;
-  L.style.opacity= t<0.95?0:1;
-  const S=$('#sweep'); S.style.width=w+'px'; S.style.height=h+'px';
-  const g=-30+eo(ap)*160; // position du volet en %
-  const grad=`linear-gradient(52deg, #000 ${g-18}%, rgba(0,0,0,0) ${g}%)`;
-  S.style.webkitMaskImage=grad; S.style.maskImage=grad;
-  // lueur derrière
-  $('#glow').style.opacity = st==='W'||st==='C' ? (0.35+0.65*Math.sin(Math.PI*clamp((t-1.0)/1.4)))*(1-mp) : 0;
-  $('#glow').style.background = st==='C' ? 'radial-gradient(circle,rgba(212,255,63,.16),rgba(212,255,63,0) 60%)' : 'radial-gradient(circle,rgba(255,255,255,.14),rgba(255,255,255,0) 60%)';
-  // 4. flash blanc très court sur les 1ers changements
-  $('#flash').style.opacity = 0;
-  // 6. texte ARIAN STUDIO (4.35 → 5.3 s)
-  const txtTop=FIN.top+finH+GAP - (92-TXT_CAP)*0.62;
+  L.style.width=w+'px'; L.style.height=h+'px'; L.style.marginLeft=(-w/2)+'px'; L.style.marginTop=(-h/2)+'px'; L.style.top=cy+'px';
+  L.style.transform=`scale(${1+0.05*punch}) rotate(${punch?Math.sin(t*90)*1.2*punch:0}deg)`;
+  const assembled=t>=T_LAND+0.05;
+  full.style.opacity=assembled?1:0;
+  PIECES.forEach(p=>{ p.els.forEach(el=>{ const g=+el.dataset.g; const q=pieceAt(p,t-g*0.028);
+    if(assembled||!q){ el.style.opacity=0; return; }
+    el.style.opacity=g===0?1:[0,0.3,0.15,0.07][g];
+    el.style.transform=`translate(${q.x}px,${q.y}px) rotate(${q.r}deg) scale(${q.s})`;
+    el.style.filter=`blur(${q.blur+g*2}px)`; }); });
+  parts.forEach(p=>{ const u=(t-T_LAND)/p.life; if(u<0||u>1||t>2.3){p.el.style.opacity=0;return;}
+    const d=p.v*(1-Math.exp(-(t-T_LAND)*5))/5;
+    p.el.style.left=(540+p.ox*0.3+Math.cos(p.a)*d-p.s/2)+'px'; p.el.style.top=(960+p.oy*0.3+Math.sin(p.a)*d-p.s/2)+'px';
+    p.el.style.opacity=1-u; p.el.style.transform=`scale(${1-u*0.6}) rotate(${u*200}deg)`; });
+  const gl=(st==='W'||st==='C')?clamp((t-T_LAND)/0.3)*(1-mp):0;
+  $('#glow').style.opacity=gl;
+  $('#glow').style.background=st==='C'?'radial-gradient(circle,rgba(212,255,63,.17),rgba(212,255,63,0) 60%)':'radial-gradient(circle,rgba(255,255,255,.15),rgba(255,255,255,0) 60%)';
+  $('#grain').style.opacity=st==='B'?0.035:0.07;
+  const txtTop=FIN.top+finH+GAP-(92-TXT_CAP)*0.62;
   txt.style.top=txtTop+'px';
-  letters.forEach((el,i)=>{ const p=eo5((t-4.35-i*0.045)/0.5); el.style.transform=`translateY(${(1-p)*110}%)`; el.style.opacity=p>0?1:0; });
-  txt.style.opacity = t>=4.3?1:0;
+  letters.forEach((el,i)=>{ const p=eo5((t-4.35-i*0.045)/0.5); el.style.transform=`translateY(${(1-p)*115}%)`; });
+  txt.style.opacity=t>=4.3?1:0;
 };
 document.body.dataset.ready='1';
 </script></body></html>
