@@ -1,2 +1,15 @@
 engine/node_modules/
 engine/fonts.css
+# fichiers de travail des Reels (modèles de voix, rendus intermédiaires) : jamais dans le dépôt public
+__pycache__/
+productions/outils/vits-piper-*/
+productions/outils/*.onnx
+productions/outils/*.bin
+productions/*/fonts.css
+productions/*/frames/
+productions/*/stills/
+productions/*/chk/
+productions/*/vo/*.wav
+productions/*/*.wav
+productions/*/out.mp4
+productions/*/*.jpg
