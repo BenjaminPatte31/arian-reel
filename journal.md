@@ -72,3 +72,24 @@ Programmé cette semaine :
 - Reel 13 refait avec la vraie voix d'Enzo (dictaphone, lu d'une traite, ~23 s) : nettoyage, transcription et calage mot à mot → `reels/reel-13-site-invisible-voix-enzo.mp4` (version à publier). Enzo a dit « il est introuvable » et « rien ne vous pousse à vous appeler » : sous-titres alignés sur ce qu'il dit.
 - 29/11 : Enzo a réenregistré (texte d'origine, mieux rythmé) → Reel 13 refait, calage automatique avec `caler.py`. Version finale : `reels/reel-13-site-invisible-voix-enzo.mp4`.
 - 29/11 : Reel Metricool du 01/12 (premier écran) passé en brouillon à la demande de Benjamin ; c'est le Reel 13 (voix d'Enzo) qui sort mardi 01/12 vers 18 h, publié à la main. Rappel dans le Pilotage (tâche insta-reel13-publier).
+
+## Semaine du 30/11/2026 (préparé le 05/12)
+Stats au 05/12 (Metricool, vues / portée / j'aime / visionnage moyen / swipe < 3 s ; 0 commentaire, 0 enregistrement, 0 partage partout) :
+
+| Reel | Vues | Portée | J'aime | Visionnage moyen | Swipe < 3 s |
+|---|---|---|---|---|---|
+| Logo reveal (30/11, marque) | 124 | 108 | 2 | 3,9 s | 83 % |
+| 08 fiche Google (26/11, conseil) | 6 | 4 | 2 | 6,4 s | 50 % |
+| 07 offre (24/11) | 8 | 6 | 2 | 3,8 s | 100 % |
+| 06 site vitrine (21/11, démo) | 11 | 8 | 2 | 2,2 s | 100 % |
+| 10 test téléphone (28/11) | 0 | 0 | 0 | – | – |
+
+Lecture :
+- Le logo reveal (animation courte, très visuelle, mouvement fort dès la 1re image) est de loin le plus poussé : ×2,5 le meilleur Reel précédent (démo scroll, 50 vues). Le mouvement graphique « qui se construit » attire la distribution.
+- Le conseil concret (fiche Google) garde le meilleur visionnage (6,4 s, swipe 50 %).
+- Le Reel 13 (publié à la main le 01/12) n'apparaît pas encore dans Metricool, le Reel 10 affiche 0 : données à revérifier la semaine prochaine.
+- Toujours aucun commentaire SITE.
+- Choix : mélanger les deux → une démo animée qui se construit sous les yeux (comme le logo) avec un contenu conseil (les couches d'un site qui fait appeler).
+
+Préparé pour la semaine du 07/12 :
+- Reel 14 « Voici comment on construit un site qui fait appeler » (démo / coulisses, ~34 s avec Jessica) : un téléphone en plan pointillé se construit couche par couche (message métier + ville, bouton Appeler, vraies photos, avis Google, vitesse), liste de chantier cochée à droite, appel entrant à la fin, CTA « Commentez SITE ». Planche 04 · Chantier. Volet citron en lames. → `reels/reel-14-site-qui-fait-appeler.mp4`, sources `productions/reel-14-site-qui-fait-appeler/`. Voix Jessica provisoire, texte envoyé pour Enzo (`texte-voix-enzo.md`). À publier mardi 08/12 vers 18 h (à la main, musique ajoutée dans Instagram).
